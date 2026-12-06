@@ -2,27 +2,44 @@
 
 ## AI-Based Condition Monitoring and Fault Diagnosis of Industrial Hydraulic Systems
 
-HydroSense AI is a Sprint 1 data-understanding and exploratory-analysis project for diagnosing component conditions in a hydraulic test rig from multivariate sensor time series. The work is based on the **UCI Condition Monitoring of Hydraulic Systems** dataset, released under **CC BY 4.0**; please attribute Nikolai Helwig, Eliseo Pignanelli, Andreas Schütze, and ZeMA gGmbH when using it.
+HydroSense AI uses the UCI Condition Monitoring of Hydraulic Systems dataset for offline condition monitoring experiments on one hydraulic test rig. The dataset is licensed under CC BY 4.0; attribute Nikolai Helwig, Eliseo Pignanelli, Andreas Schutze, and ZeMA gGmbH when using it.
+
+The project is currently **partway through Sprint 1**. The existing understanding, structural checks, and exploratory analysis were run on all 2,205 cycles. The agreed stratified split, saved indices, and train-only rerun of label-based EDA are still pending.
 
 ## Project layout
 
-```text
-System/
-├── dataset/
-│   ├── raw/          # Downloaded source data; never modify or commit
-│   └── processed/    # Cached/derived data only
-├── notebooks/        # Sprint 1 understanding and EDA notebooks
-├── src/              # Paths, loading, validation, and small utilities
-├── models/           # Future saved model artifacts
-├── reports/
-│   ├── figures/      # Exported charts
-│   └── results/      # Analysis outputs
-└── docs/             # Project documentation
-```
+- `dataset/raw/`: source data; leave unchanged.
+- `dataset/processed/`: currently contains the pre-split EDA cycle-summary cache.
+- `dataset/splits/`: planned location for saved train/test cycle indices; not created yet.
+- `notebooks/`: data understanding and EDA notebooks.
+- `src/`: paths, loading, validation, EDA, and plotting-style utilities.
+- `reports/figures/` and `reports/results/`: kept empty; figures and tables appear in notebook cell outputs.
+- `docs/`: project plan, progress, and Sprint 1 report.
+
+## Modeling data rule
+
+Anything learned from data, including label-based EDA, cleaning rules, feature selection, scaling, and training; use the training set only. The test set is held back and used once for final evaluation in Sprint 4. Structural checks may cover the full raw dataset.
+
+## Corrected plan
+
+| Sprint | Work | Original window | Compressed schedule agreed 2026-12-06 |
+|---|---|---|---|
+| 1 | Data understanding and structural checks on all data; stratified 80/20 cycle split using the combination of the four component labels (`random_state=42`); save indices to `dataset/splits/`; EDA on training cycles only. | 22-28 Nov | Fixes 6-8 Dec |
+| 2 | Decide cleaning rules from training data, apply them to both sets, and extract per-cycle mean, standard deviation, minimum, maximum, and RMS features. No feature selection. | 29 Nov-5 Dec | 9-11 Dec |
+| 3 | Fit preprocessing on training data only; select features on training data only; establish a baseline and evaluate Logistic Regression, Decision Tree, Random Forest, SVM, and XGBoost with cross-validation inside training data. No separate validation set. | 6-12 Dec | 12-16 Dec |
+| 4 | Evaluate once on the held-out test set, interpret results, and finalize documentation. | 13-20 Dec | 17-20 Dec |
+
+Sprint 1 split indices will be stored under `dataset/splits/`. The present EDA cache summarizes all cycles and is not a training feature set; regenerate any label-based EDA after the split using training cycles only.
+
+## Current Sprint 1 status
+
+**Partially complete.** Data understanding, structural checks, and the initial EDA are complete as an all-data baseline. The split, its saved indices, and the training-only EDA rerun remain outstanding. Sprints 2-4 have not started.
+
+The executed notebooks currently show their charts and tables in cell outputs. They do not save report PNG or CSV outputs. The checked report folders contain only `.gitkeep` files.
 
 ## Windows setup
 
-The project notebooks use the Anaconda interpreter and the Jupyter kernel named `hydrosense`. The kernel is registered to `C:\Users\o3995\anaconda3\python.exe`.
+The notebooks use the Anaconda interpreter and Jupyter kernel `hydrosense`, registered to `C:\Users\o3995\anaconda3\python.exe`.
 
 ```powershell
 C:\Users\o3995\anaconda3\python.exe -m pip install -r requirements.txt
@@ -30,41 +47,10 @@ C:\Users\o3995\anaconda3\python.exe -m ipykernel install --user --name hydrosens
 C:\Users\o3995\anaconda3\python.exe -m jupyter lab
 ```
 
-In VS Code, select **Python (hydrosense)** as the notebook kernel. The project `.venv` was removed because it did not have the required packages.
+In VS Code, select **Python (hydrosense)**. The raw UCI files belong directly in `dataset/raw/` or in its single extracted child directory; `src.config` locates the folder containing `profile.txt`.
 
-`dataset/raw` is intentionally excluded from Git. Download the UCI dataset and place its `.txt` files directly in `dataset/raw` (or keep its single extracted child directory there; `src.config` detects the folder containing `profile.txt`).
+The existing cache `dataset/processed/eda_cycle_summary.parquet` contains per-cycle mean, standard deviation, minimum, and maximum for the full 2,205-cycle baseline. It is for EDA only, not the Sprint 2 feature set. No RMS feature is currently represented in that cache.
 
-## Four-sprint plan (22 Nov – 20 Dec 2026)
+## Project scope
 
-1. **Sprint 1 — Data understanding and EDA** (22–28 Nov)
-2. **Sprint 2 — Feature engineering and baselines** (29 Nov–5 Dec)
-3. **Sprint 3 — Model development and evaluation** (6–12 Dec)
-4. **Sprint 4 — Interpretation, reporting, and delivery** (13–20 Dec)
-
-## Scope
-
-This project supports offline experiments on a hydraulic **test-rig** dataset. It is not validated for factory equipment, does not make deployment or safety claims, classifies component conditions, and does **not** predict remaining useful life (RUL).
-
-## Sprint 1 run instructions
-
-Run the notebooks in order:
-
-1. `notebooks/01_Data_Understanding.ipynb`
-2. `notebooks/02_EDA.ipynb`
-
-Use Jupyter with the `hydrosense` kernel. It is registered against `C:\Users\o3995\anaconda3\python.exe`. From the project root, either open both notebooks in JupyterLab or execute them with:
-
-```powershell
-C:\Users\o3995\anaconda3\python.exe -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 --ExecutePreprocessor.kernel_name=hydrosense notebooks\01_Data_Understanding.ipynb
-C:\Users\o3995\anaconda3\python.exe -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 --ExecutePreprocessor.kernel_name=hydrosense notebooks\02_EDA.ipynb
-```
-
-The cache `dataset/processed/eda_cycle_summary.parquet` (or CSV fallback) contains per-cycle mean, standard deviation, minimum, and maximum columns for EDA only. It is **not** a Sprint 2 feature dataset.
-
-Sprint 1 deliverables are in:
-
-- `notebooks/01_Data_Understanding.ipynb`
-- `notebooks/02_EDA.ipynb`
-- `reports/results/`
-- `reports/figures/`
-- `docs/Sprint1_Dataset_Understanding_Report.md`
+This project supports offline experiments on a hydraulic test rig. It is not validated for factory equipment and does not make deployment or safety claims. It classifies component conditions and does not predict remaining useful life (RUL).
